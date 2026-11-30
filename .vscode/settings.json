@@ -1,3 +1,12 @@
 {
-  "liveServer.settings.port": 5503
+  "liveServer.settings.port": 5503,
+  "deno.enable": true,
+  "deno.enablePaths": [
+    "./supabase/functions"
+  ],
+  "cSpell.words": [
+    "apikey",
+    "pofvhvdawtvewjrjsjhf",
+    "Supabase"
+  ]
 }
