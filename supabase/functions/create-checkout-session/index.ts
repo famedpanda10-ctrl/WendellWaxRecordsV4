@@ -1,131 +1,400 @@
 import Stripe from "npm:stripe@17.7.0";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("SITE_URL") ?? "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Origin": "https://famedpanda10-ctrl.github.io",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
 };
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+function jsonResponse(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+class CheckoutRequestError extends Error {
+  constructor(message: string, readonly status = 409) {
+    super(message);
+  }
+}
+
+Deno.serve(async (req: Request) => {
+  // Handle browser CORS preflight requests.
+  if (req.method === "OPTIONS") {
+    return new Response("ok", {
+      status: 200,
+      headers: corsHeaders,
+    });
+  }
+
+  if (req.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed." }, 405);
+  }
+
+  let orderId: string | null = null;
 
   try {
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const STRIPE_SECRET_KEY = Deno.env.get("STRIPE_SECRET_KEY")!;
-    const SITE_URL = Deno.env.get("SITE_URL")!;
-    if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !STRIPE_SECRET_KEY || !SITE_URL) {
-      throw new Error("Server configuration is incomplete.");
+    // Environment variables.
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get(
+      "SUPABASE_SERVICE_ROLE_KEY",
+    );
+    const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
+    const configuredSiteUrl = Deno.env.get("SITE_URL")?.trim();
+    const referer = req.headers.get("referer");
+    let refererSiteUrl: string | null = null;
+    if (referer) {
+      try {
+        const refererUrl = new URL(referer);
+        const cartPath = "/cart.html";
+        refererSiteUrl = refererUrl.href.includes(cartPath)
+          ? refererUrl.href.slice(0, refererUrl.href.indexOf(cartPath)).replace(/\/+$/, "")
+          : `${refererUrl.protocol}//${refererUrl.host}`;
+      } catch {
+        refererSiteUrl = null;
+      }
+    }
+    const siteUrl =
+      configuredSiteUrl?.replace(/\/+$/, "") ||
+      refererSiteUrl ||
+      "https://famedpanda10-ctrl.github.io/WendellWaxRecordsV4";
+
+    if (
+      !supabaseUrl ||
+      !supabaseServiceKey ||
+      !stripeSecretKey
+    ) {
+      throw new Error(
+        "Missing required environment variables. Check Supabase secrets.",
+      );
     }
 
-    const body = await req.json();
-    const email = String(body.email ?? "").trim().toLowerCase();
-    const items = Array.isArray(body.items) ? body.items : [];
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "A valid email is required." }, 400);
-    if (!items.length || items.length > 30) return json({ error: "Cart must contain between 1 and 30 items." }, 400);
+    // Initialize Supabase and Stripe.
+    const supabase = createClient(
+      supabaseUrl,
+      supabaseServiceKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      },
+    );
 
+    const stripe = new Stripe(stripeSecretKey);
+
+    // Read checkout information.
+    let body: { email?: unknown; items?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      return jsonResponse({ error: "Invalid JSON request body." }, 400);
+    }
+
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+
+    const items = body.items;
+
+    if (
+      !email ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      return jsonResponse({
+        error: "Please enter a valid email address.",
+      }, 400);
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return jsonResponse({
+        error: "Your cart is empty.",
+      }, 400);
+    }
+
+    if (items.length > 30) {
+      return jsonResponse({
+        error: "Your cart contains too many items.",
+      }, 400);
+    }
+
+    // Validate cart items.
     const quantities = new Map<string, number>();
-    for (const entry of items) {
-      const id = String(entry.id ?? "");
-      const quantity = Number(entry.quantity);
-      if (!/^[0-9a-f-]{36}$/i.test(id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
-        return json({ error: "Cart contains an invalid item or quantity." }, 400);
+
+    for (const item of items) {
+      if (
+        !item ||
+        typeof item.id !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id) ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1 ||
+        item.quantity > 20
+      ) {
+        return jsonResponse({
+          error: "Your cart contains an invalid item.",
+        }, 400);
       }
-      quantities.set(id, (quantities.get(id) ?? 0) + quantity);
+
+      const currentQuantity = quantities.get(item.id) ?? 0;
+      const combinedQuantity = currentQuantity + item.quantity;
+      if (combinedQuantity > 20) {
+        return jsonResponse({
+          error: "No item quantity may exceed 20.",
+        }, 400);
+      }
+      quantities.set(item.id, combinedQuantity);
     }
 
-    const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-    const stripe = new Stripe(STRIPE_SECRET_KEY);
-    const ids = [...quantities.keys()];
-    const { data: products, error: productError } = await db
-      .from("inventory_items")
-      .select("id,title,artist,price,quantity,is_available_online")
-      .in("id", ids);
-    if (productError) throw productError;
-    if (!products || products.length !== ids.length) return json({ error: "One or more cart items are no longer available." }, 409);
+    const productIds = [...quantities.keys()];
 
+    if (productIds.length === 0) {
+      return jsonResponse({ error: "Your cart is empty." }, 400);
+    }
+
+    // Retrieve actual products and prices from Supabase.
+    const { data: products, error: inventoryError } = await supabase
+      .from("inventory_items")
+      .select(
+        "id, title, artist, price, quantity, is_available_online",
+      )
+      .in("id", productIds);
+
+    if (inventoryError) {
+      throw new Error(
+        `Inventory lookup failed: ${inventoryError.message}`,
+      );
+    }
+
+    if (!products || products.length !== productIds.length) {
+      throw new CheckoutRequestError(
+        "One or more products in your cart no longer exist.",
+      );
+    }
+
+    // Validate availability and stock.
     const orderLines = [];
-    let subtotal = 0;
+
     for (const product of products) {
-      const quantity = quantities.get(product.id)!;
-      const unitCents = Math.round(Number(product.price) * 100);
-      if (product.is_available_online === false || !Number.isFinite(unitCents) || unitCents < 50) {
-        return json({ error: `${product.title} is not available for online checkout.` }, 409);
+      const requestedQuantity = quantities.get(product.id) ?? 0;
+
+      if (product.is_available_online !== true) {
+        throw new CheckoutRequestError(
+          `${product.title} is not available for online purchase.`,
+        );
       }
-      if (Number(product.quantity) < quantity) return json({ error: `Not enough stock for ${product.title}.` }, 409);
-      subtotal += unitCents * quantity;
+
+      if (Number(product.quantity) < requestedQuantity) {
+        throw new CheckoutRequestError(
+          `Insufficient stock for ${product.title}.`,
+        );
+      }
+
+      const price = Number(product.price);
+
+      if (!Number.isFinite(price) || price <= 0) {
+        throw new CheckoutRequestError(
+          `Invalid price for ${product.title}.`,
+        );
+      }
+
+      const unitPriceCents = Math.round(price * 100);
+
+      if (unitPriceCents < 50) {
+        throw new CheckoutRequestError(
+          `Invalid price for ${product.title}.`,
+        );
+      }
+
       orderLines.push({
         inventory_item_id: product.id,
         item_title: product.title,
         item_artist: product.artist ?? "",
-        unit_price_cents: unitCents,
-        quantity,
-        line_total_cents: unitCents * quantity,
+        unit_price_cents: unitPriceCents,
+        quantity: requestedQuantity,
+        line_total_cents: unitPriceCents * requestedQuantity,
       });
     }
 
-    const { data: { user } } = await db.auth.getUser(
-      req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "",
-    ).catch(() => ({ data: { user: null } }));
-
-    const { data: order, error: orderError } = await db.from("store_orders").insert({
-      user_id: user?.id ?? null,
-      customer_email: email,
-      subtotal_cents: subtotal,
-      shipping_cents: 0,
-      total_cents: subtotal,
-    }).select("id").single();
-    if (orderError) throw orderError;
-
-    const { error: linesError } = await db.from("store_order_items").insert(
-      orderLines.map(line => ({ ...line, order_id: order.id })),
+    // Calculate order totals.
+    const subtotalCents = orderLines.reduce(
+      (total, item) => total + item.line_total_cents,
+      0,
     );
-    if (linesError) {
-      await db.from("store_orders").delete().eq("id", order.id);
-      throw linesError;
+
+    // Currently configured as free shipping.
+    const shippingCents = 0;
+
+    const totalCents = subtotalCents + shippingCents;
+
+    // Create the order.
+    const { data: order, error: orderError } = await supabase
+      .from("store_orders")
+      .insert({
+        user_id: null,
+        customer_email: email,
+        subtotal_cents: subtotalCents,
+        shipping_cents: shippingCents,
+        total_cents: totalCents,
+      })
+      .select("id")
+      .single();
+
+    if (orderError) {
+      throw new Error(
+        `Order creation failed: ${orderError.message}`,
+      );
     }
 
-    try {
-      const session = await stripe.checkout.sessions.create({
-        mode: "payment",
-        customer_email: email,
-        billing_address_collection: "auto",
-        shipping_address_collection: { allowed_countries: ["US"] },
-        line_items: orderLines.map(line => ({
-          quantity: line.quantity,
-          price_data: {
-            currency: "usd",
-            unit_amount: line.unit_price_cents,
-            product_data: {
-              name: line.item_title,
-              description: line.item_artist || undefined,
-            },
-          },
-        })),
-        metadata: { order_id: order.id },
-        success_url: `${SITE_URL}/checkout-success.html?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${SITE_URL}/cart.html?checkout=cancelled`,
-      });
-      const { error: updateError } = await db.from("store_orders")
-        .update({ stripe_checkout_session_id: session.id, updated_at: new Date().toISOString() })
-        .eq("id", order.id);
-      if (updateError) throw updateError;
-      return json({ url: session.url });
-    } catch (error) {
-      await db.from("store_orders").delete().eq("id", order.id);
-      throw error;
+    orderId = order.id;
+
+    // Insert individual order items.
+    const orderItems = orderLines.map((item) => ({
+      order_id: orderId,
+      inventory_item_id: item.inventory_item_id,
+      item_title: item.item_title,
+      item_artist: item.item_artist,
+      unit_price_cents: item.unit_price_cents,
+      quantity: item.quantity,
+      line_total_cents: item.line_total_cents,
+    }));
+
+    const { error: orderItemsError } = await supabase
+      .from("store_order_items")
+      .insert(orderItems);
+
+    if (orderItemsError) {
+      throw new Error(
+        `Order items creation failed: ${orderItemsError.message}`,
+      );
     }
+
+    // Build Stripe checkout line items.
+    const stripeLineItems: Stripe.Checkout.SessionCreateParams.LineItem[] =
+      orderLines.map((item) => ({
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: item.item_title,
+            description: item.item_artist || undefined,
+          },
+          unit_amount: item.unit_price_cents,
+        },
+        quantity: item.quantity,
+      }));
+
+    if (shippingCents > 0) {
+      stripeLineItems.push({
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: "Shipping",
+          },
+          unit_amount: shippingCents,
+        },
+        quantity: 1,
+      });
+    }
+
+    const cleanSiteUrl = siteUrl.replace(/\/+$/, "");
+
+    // Create Stripe Checkout session.
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      customer_email: email,
+
+      line_items: stripeLineItems,
+
+      success_url:
+        `${cleanSiteUrl}/cart.html?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+
+      cancel_url:
+        `${cleanSiteUrl}/cart.html?checkout=cancelled`,
+
+      metadata: {
+        order_id: orderId,
+      },
+
+      payment_intent_data: {
+        metadata: {
+          order_id: orderId,
+        },
+      },
+    });
+
+    if (!session.url) {
+      throw new Error(
+        "Stripe did not return a checkout URL.",
+      );
+    }
+
+    // Save Stripe session ID.
+    const { error: updateError } = await supabase
+      .from("store_orders")
+      .update({
+        stripe_checkout_session_id: session.id,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", orderId);
+
+    if (updateError) {
+      throw new Error(
+        `Order update failed: ${updateError.message}`,
+      );
+    }
+
+    // Return checkout URL to the website.
+    return jsonResponse({
+      success: true,
+      url: session.url,
+      order_id: orderId,
+    });
+
   } catch (error) {
     console.error("Checkout session error:", error);
-    return json({ error: "Unable to start checkout. Please try again." }, 500);
+
+    // Remove incomplete order records if creation failed.
+    if (orderId) {
+      try {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL");
+        const supabaseServiceKey = Deno.env.get(
+          "SUPABASE_SERVICE_ROLE_KEY",
+        );
+
+        if (supabaseUrl && supabaseServiceKey) {
+          const supabase = createClient(
+            supabaseUrl,
+            supabaseServiceKey,
+          );
+
+          await supabase
+            .from("store_order_items")
+            .delete()
+            .eq("order_id", orderId);
+
+          await supabase
+            .from("store_orders")
+            .delete()
+            .eq("id", orderId);
+        }
+      } catch (cleanupError) {
+        console.error("Order cleanup error:", cleanupError);
+      }
+    }
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "An unexpected checkout error occurred.";
+
+    return jsonResponse({
+      success: false,
+      error: message,
+    }, error instanceof CheckoutRequestError ? error.status : 500);
   }
 });
-
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
-}

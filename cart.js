@@ -44,6 +44,20 @@ list.addEventListener("click", event => {
 });
 window.addEventListener("wendell-cart-updated", renderCartPage);
 
+async function getCheckoutError(error) {
+  if (error?.context && typeof error.context.clone === "function") {
+    try {
+      const response = error.context.clone();
+      const body = await response.json();
+      if (body?.error) return body.error;
+    } catch {}
+  }
+  if (typeof error?.message === "string" && error.message !== "Edge Function returned a non-2xx status code") {
+    return error.message;
+  }
+  return "";
+}
+
 checkoutForm.addEventListener("submit", async event => {
   event.preventDefault();
   const items = window.WendellCart.getItems();
@@ -57,14 +71,15 @@ checkoutForm.addEventListener("submit", async event => {
         items: items.map(item => ({ id: item.id, quantity: item.quantity }))
       }
     });
-    if (error) throw error;
+    if (error) {
+      const message = await getCheckoutError(error);
+      throw new Error(message || "The checkout service returned an error.");
+    }
     if (!data?.url) throw new Error("Checkout did not return a redirect URL.");
     window.location.assign(data.url);
   } catch (error) {
     console.error("Could not start checkout:", error);
-    checkoutStatus.textContent = error.message?.includes("invalid")
-      ? error.message
-      : "Checkout could not be started. Please try again.";
+    checkoutStatus.textContent = error.message || "Checkout could not be started. Please try again.";
     checkoutButton.disabled = false;
   }
 });
