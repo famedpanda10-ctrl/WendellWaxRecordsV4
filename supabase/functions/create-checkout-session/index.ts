@@ -233,7 +233,7 @@ Deno.serve(async (req: Request) => {
 
     const totalCents = subtotalCents + shippingCents;
 
-    // Create the order and its line items in one database request.
+    // Create the order.
     const { data: order, error: orderError } = await supabase
       .from("store_orders")
       .insert({
@@ -242,14 +242,6 @@ Deno.serve(async (req: Request) => {
         subtotal_cents: subtotalCents,
         shipping_cents: shippingCents,
         total_cents: totalCents,
-        store_order_items: orderLines.map((item) => ({
-          inventory_item_id: item.inventory_item_id,
-          item_title: item.item_title,
-          item_artist: item.item_artist,
-          unit_price_cents: item.unit_price_cents,
-          quantity: item.quantity,
-          line_total_cents: item.line_total_cents,
-        })),
       })
       .select("id")
       .single();
@@ -261,6 +253,27 @@ Deno.serve(async (req: Request) => {
     }
 
     orderId = order.id;
+
+    // Insert individual order items.
+    const orderItems = orderLines.map((item) => ({
+      order_id: orderId,
+      inventory_item_id: item.inventory_item_id,
+      item_title: item.item_title,
+      item_artist: item.item_artist,
+      unit_price_cents: item.unit_price_cents,
+      quantity: item.quantity,
+      line_total_cents: item.line_total_cents,
+    }));
+
+    const { error: orderItemsError } = await supabase
+      .from("store_order_items")
+      .insert(orderItems);
+
+    if (orderItemsError) {
+      throw new Error(
+        `Order items creation failed: ${orderItemsError.message}`,
+      );
+    }
 
     // Build Stripe checkout line items.
     const stripeLineItems: Stripe.Checkout.SessionCreateParams.LineItem[] =
