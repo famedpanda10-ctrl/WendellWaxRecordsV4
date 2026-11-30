@@ -241,6 +241,8 @@ revoke all on function public.complete_paid_store_order(uuid,text,text,text,json
 grant execute on function public.complete_paid_store_order(uuid,text,text,text,jsonb) to service_role;
 
 -- API role grants; RLS remains the row-level security boundary.
+grant select, insert, update, delete on public.store_orders to service_role;
+grant select, insert, update, delete on public.store_order_items to service_role;
 grant select, insert, update, delete on public.store_orders to authenticated;
 grant select, insert, update, delete on public.store_order_items to authenticated;
 grant insert on public.record_requests to anon, authenticated;

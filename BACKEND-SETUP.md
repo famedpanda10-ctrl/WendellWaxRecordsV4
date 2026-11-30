@@ -36,6 +36,8 @@ In Supabase Dashboard → SQL Editor → New query, paste the complete contents 
 
 If SQL reports an error, stop and resolve it before deploying functions. Do not repeatedly run partial fragments without checking the error.
 
+If the commerce migration was already applied, also run `supabase/migrations/202611300001_checkout_service_role_grants.sql` in the SQL Editor. It grants order-table access only to the server-side `service_role`, not public visitors.
+
 ## 4. Configure Stripe
 
 Create a Stripe account and use Test mode first.

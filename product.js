@@ -2,6 +2,80 @@ const statusElement = document.querySelector("#product-status");
 const detailElement = document.querySelector("#product-detail");
 let loadedProduct = null;
 
+function updateProductMetadata(product) {
+  const productName = `${product.title || "Record"}${product.artist ? ` by ${product.artist}` : ""}`;
+  const title = `${productName} | Wendell Wax Records`;
+  const description = [
+    `Shop ${productName} at Wendell Wax Records.`,
+    product.format ? `Format: ${product.format}.` : "",
+    product.condition ? `Condition: ${product.condition}.` : "",
+    Number(product.quantity) > 0 ? "In stock." : "Currently unavailable.",
+    product.description || ""
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+  const canonical = new URL(window.location.pathname, window.location.origin);
+  canonical.searchParams.set("id", String(product.id));
+  const canonicalUrl = canonical.href;
+  const imageUrl = product.image_url || "https://famedpanda10-ctrl.github.io/WendellWaxRecordsV4/images/about-wendell-wax.jpg";
+
+  document.title = title;
+  document.querySelector('link[rel="canonical"]').href = canonicalUrl;
+  document.querySelector('meta[name="description"]').content = description;
+  document.querySelector('meta[property="og:title"]').content = title;
+  document.querySelector('meta[property="og:description"]').content = description;
+  document.querySelector('meta[property="og:url"]').content = canonicalUrl;
+  document.querySelector('meta[property="og:image"]').content = imageUrl;
+  document.querySelector('meta[property="og:image:alt"]').content = product.image_url
+    ? `Cover art for ${productName}`
+    : "A person walking a dog past the Wendell Wax Records sign";
+  const imagePath = new URL(imageUrl, window.location.href).pathname.toLowerCase();
+  const imageType = imagePath.endsWith(".webp")
+    ? "image/webp"
+    : imagePath.endsWith(".png")
+    ? "image/png"
+    : "image/jpeg";
+  const imageTypeMeta = document.querySelector('meta[property="og:image:type"]');
+  if (imageTypeMeta) imageTypeMeta.content = imageType;
+
+  const numericPrice = Number(product.price);
+  const hasPrice = product.price !== null &&
+    product.price !== "" &&
+    Number.isFinite(numericPrice) &&
+    numericPrice >= 0;
+  document.querySelector('meta[name="twitter:title"]').content = title;
+  document.querySelector('meta[name="twitter:description"]').content = description;
+  document.querySelector('meta[name="twitter:image"]').content = imageUrl;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title || "Record",
+    description,
+    image: product.image_url ? [product.image_url] : undefined,
+    brand: { "@type": "Brand", name: "Wendell Wax Records" },
+    url: canonicalUrl,
+    offers: !hasPrice
+      ? undefined
+      : {
+        "@type": "Offer",
+        priceCurrency: "USD",
+        price: numericPrice.toFixed(2),
+        availability: Number(product.quantity) > 0 && product.is_available_online !== false
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+        url: canonicalUrl
+      }
+  };
+  const schemaScript = document.createElement("script");
+  schemaScript.type = "application/ld+json";
+  schemaScript.textContent = JSON.stringify(schema);
+  document.head.append(schemaScript);
+}
+
 async function loadProduct() {
   const productId = new URLSearchParams(window.location.search).get("id");
   if (!productId) {
@@ -11,13 +85,13 @@ async function loadProduct() {
   try {
     const { data, error } = await window.supabaseClient
       .from("inventory_items")
-      .select("id, title, artist, description, price, quantity, condition, format, image_url")
+      .select("id, title, artist, description, price, quantity, condition, format, image_url, is_available_online")
       .eq("id", productId)
       .single();
     if (error) throw error;
     loadedProduct = data;
 
-    document.title = `${data.title} | Wendell Wax Records`;
+    updateProductMetadata(data);
     document.querySelector("#product-title").textContent = data.title || "Untitled record";
     document.querySelector("#product-artist").textContent = data.artist || "";
     document.querySelector("#product-price").textContent = data.price === null || data.price === "" ? "Price unavailable" : `$${Number(data.price).toFixed(2)}`;
