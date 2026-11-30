@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wendell Wax Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="turntable.js" defer></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="main-nav main-nav-left" aria-label="Home and merch navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="merch.html">Merch</a>
+      </nav>
+      <a class="brand" href="index.html" aria-label="Wendell Wax Records home">
+        <img class="brand-logo" src="images/wendell-wax-logo.png" alt="Wendell Wax Records logo">
+      </a>
+      <nav class="main-nav main-nav-right" aria-label="Inventory and contact navigation">
+        <a href="inventory.html">In-Store Inventory</a>
+        <a href="#contact">Contact</a>
+        <button class="header-search-toggle" id="header-search-toggle" type="button" aria-label="Open inventory search" aria-expanded="false" aria-controls="header-search">⌕</button>
+      </nav>
+      <form class="header-search" id="header-search" action="inventory.html" method="get" role="search" hidden>
+        <label class="visually-hidden" for="header-search-input">Search store inventory</label>
+        <input id="header-search-input" name="q" type="search" placeholder="Search the records" autocomplete="off">
+        <button type="submit" aria-label="Search inventory">⌕</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <section class="turntable-showcase" id="turntable" aria-labelledby="turntable-title">
+      <div class="turntable-copy">
+        <p class="eyebrow">Now in rotation</p>
+        <h1 id="turntable-title">On the<br>Turntable</h1>
+        <div class="turntable-record" aria-live="polite">
+          <span>Currently spinning</span>
+          <h2 id="turntable-record-title">Midnight Highway</h2>
+          <p id="turntable-record-artist">The Night Signals</p>
+          <div class="turntable-record-controls" aria-label="Featured record controls">
+            <button class="turntable-record-arrow" id="previous-record" type="button" aria-label="Previous featured record">← Back</button>
+            <span id="featured-record-position">01 / 04</span>
+            <button class="turntable-record-arrow" id="next-record" type="button" aria-label="Next featured record">Next →</button>
+          </div>
+        </div>
+        <section class="music-player" aria-label="Website music player">
+          <p class="music-player-kicker">Put a record on</p>
+          <div class="music-player-track">
+            <img id="music-track-artwork" class="music-track-artwork" alt="" hidden>
+            <span class="music-player-status" id="music-player-status" role="status">PLAYER READY</span>
+            <strong id="music-track-title">No track loaded</strong>
+            <span id="music-track-artist">Add audio files to get started</span>
+          </div>
+          <div class="music-player-controls">
+            <button class="music-control" id="music-previous" type="button" aria-label="Previous track" disabled>↶</button>
+            <button class="music-control music-play-button" id="music-play" type="button" aria-label="Play music" disabled>▶</button>
+            <button class="music-control" id="music-next" type="button" aria-label="Next track" disabled>↷</button>
+            <label class="music-volume" for="music-volume">VOL</label>
+            <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Music volume" disabled>
+          </div>
+          <div class="music-progress-row">
+            <span id="music-current-time">0:00</span>
+            <input id="music-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Track progress" disabled>
+            <span id="music-duration">0:00</span>
+          </div>
+          <p class="music-player-note" id="music-player-note">The player is ready. Music is managed by the store through its private dashboard.</p>
+          <audio id="turntable-audio" preload="metadata"></audio>
+        </section>
+        <a class="text-link" href="inventory.html">Explore in-store inventory <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="turntable" aria-label="Spinning record and featured album cover">
+        <div class="turntable-platter">
+          <div class="vinyl" id="vinyl">
+            <span class="vinyl-label" id="vinyl-label"></span>
+          </div>
+          <div class="album-sleeve cover-0" id="album-sleeve">
+            <div class="sleeve-type">
+              <span id="cover-artist">The Night Signals</span>
+              <strong id="cover-title">Midnight<br>Highway</strong>
+            </div>
+          </div>
+        </div>
+        <div class="tonearm" aria-hidden="true">
+          <span class="tonearm-base"></span>
+          <span class="tonearm-bar"></span>
+          <span class="tonearm-head"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section page-section" id="about" aria-labelledby="about-title">
+      <div class="about-content">
+        <div class="section-kicker">A little about us</div>
+        <p class="eyebrow">Good records. Good people.</p>
+        <h1 id="about-title">Made for the<br>love of listening.</h1>
+        <p class="about-copy">Wendell Wax is a home for the records that stay with you, the ones you forgot you loved, and the next favorite you haven't found yet. Come dig through the crates, share a recommendation, and stay for another side.</p>
+        <a class="text-link" href="#turntable">See what's spinning <span aria-hidden="true">→</span></a>
+      </div>
+      <img class="about-image" src="images/about-wendell-wax.jpg" alt="A person walking a dog past the Wendell Wax Records sign" loading="lazy">
+    </section>
+
+    <section class="contact-section page-section" id="contact" aria-labelledby="contact-title">
+      <div class="contact-intro">
+        <p class="eyebrow">Keep in touch</p>
+        <h1 id="contact-title">Stay in the<br>groove.</h1>
+        <p>Follow along for shop news, new finds, and things we're listening to.</p>
+      </div>
+      <div class="contact-panel">
+        <p class="contact-label">Find Wendell Wax online</p>
+        <a href="https://shorturl.at/KBxst" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/VHwW4" target="_blank" rel="noopener noreferrer">Podcast Episodes <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/ZItPl" target="_blank" rel="noopener noreferrer">YouTube Channel <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/BnMlq" target="_blank" rel="noopener noreferrer">eBay Store <span aria-hidden="true">↗</span></a>
+        <div class="coming-soon">
+          <p><span>Address</span><strong>Coming soon</strong></p>
+          <p><span>Phone</span><strong>Coming soon</strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html">Wendell Wax Records</a>
+    <span>Good records, good company.</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>

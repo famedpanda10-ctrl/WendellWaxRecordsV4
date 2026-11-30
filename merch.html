@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merch | Wendell Wax Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="main-nav main-nav-left" aria-label="Home and merch navigation">
+        <a href="index.html">Home</a>
+        <a href="merch.html" aria-current="page">Merch</a>
+      </nav>
+      <a class="brand" href="index.html" aria-label="Wendell Wax Records home">
+        <img class="brand-logo" src="images/wendell-wax-logo.png" alt="Wendell Wax Records logo">
+      </a>
+      <nav class="main-nav main-nav-right" aria-label="Inventory and contact navigation">
+        <a href="inventory.html">In-Store Inventory</a>
+        <a href="#contact">Contact</a>
+        <button class="header-search-toggle" id="header-search-toggle" type="button" aria-label="Open inventory search" aria-expanded="false" aria-controls="header-search">⌕</button>
+      </nav>
+      <form class="header-search" id="header-search" action="inventory.html" method="get" role="search" hidden>
+        <label class="visually-hidden" for="header-search-input">Search store inventory</label>
+        <input id="header-search-input" name="q" type="search" placeholder="Search the records" autocomplete="off">
+        <button type="submit" aria-label="Search inventory">⌕</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <section class="merch-section page-section" aria-labelledby="merch-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Take a little Wendell home</p>
+          <h1 id="merch-title">The Merch Table</h1>
+        </div>
+        <p>Wendell Wax goods made to order. Browse the online shop for current designs, sizes, and shipping details.</p>
+      </div>
+      <div class="merch-shop-callout">
+        <p><strong>Our print-on-demand shop is hosted on Fourthwall.</strong> Check the shop for current availability and ordering details.</p>
+        <a class="shop-button" href="https://wendell-wax-records-shop.fourthwall.com" target="_blank" rel="noopener noreferrer">
+          Visit the Fourthwall shop <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="merch-grid">
+        <article class="merch-card">
+          <img class="merch-art merch-art--portrait" src="images/wendell-wax-shop-art.png" alt="Wendell Wax shop artwork featuring a dog listening to records" loading="lazy">
+          <div class="merch-card-copy">
+            <p class="merch-type">Wear it out</p>
+            <h2>Shop Tees</h2>
+            <p>Wendell Wax on the front. Your favorite record on repeat.</p>
+          </div>
+        </article>
+        <article class="merch-card">
+          <img class="merch-art" src="images/records-make-a-better-day.png" alt="Wendell Wax artwork with a dog and the words Records Make a Better Day" loading="lazy">
+          <div class="merch-card-copy">
+            <p class="merch-type">Carry the good stuff</p>
+            <h2>Record Totes</h2>
+            <p>Room for a few new finds and one more you didn't plan on.</p>
+          </div>
+        </article>
+        <article class="merch-card">
+          <img class="merch-art merch-art--extras" src="images/wendell-wax-extras.jpg" alt="Wendell Wax dog swimming beside a vinyl record" loading="lazy">
+          <div class="merch-card-copy">
+            <p class="merch-type">Little things</p>
+            <h2>Stickers &amp; Extras</h2>
+            <p>Small shop keepsakes for your crates, cases, and notebooks.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="contact-section page-section" id="contact" aria-labelledby="contact-title">
+      <div class="contact-intro">
+        <p class="eyebrow">Keep in touch</p>
+        <h1 id="contact-title">Stay in the<br>groove.</h1>
+        <p>Follow along for shop news, new finds, and things we're listening to.</p>
+      </div>
+      <div class="contact-panel">
+        <p class="contact-label">Find Wendell Wax online</p>
+        <a href="https://shorturl.at/KBxst" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/VHwW4" target="_blank" rel="noopener noreferrer">Podcast Episodes <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/ZItPl" target="_blank" rel="noopener noreferrer">YouTube Channel <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/BnMlq" target="_blank" rel="noopener noreferrer">eBay Store <span aria-hidden="true">↗</span></a>
+        <div class="coming-soon">
+          <p><span>Address</span><strong>Coming soon</strong></p>
+          <p><span>Phone</span><strong>Coming soon</strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html">Wendell Wax Records</a>
+    <span>Good records, good company.</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>

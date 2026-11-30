@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Record Details | Wendell Wax Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="product.js" defer></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="main-nav main-nav-left" aria-label="Home and merch navigation">
+        <a href="index.html">Home</a><a href="merch.html">Merch</a>
+      </nav>
+      <a class="brand" href="index.html" aria-label="Wendell Wax Records home"><img class="brand-logo" src="images/wendell-wax-logo.png" alt="Wendell Wax Records logo"></a>
+      <nav class="main-nav main-nav-right" aria-label="Inventory and contact navigation">
+        <a href="inventory.html" aria-current="page">In-Store Inventory</a><a href="inventory.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main class="product-detail-section">
+    <div class="product-detail-inner">
+      <a class="product-back-link" href="inventory.html">← Back to inventory</a>
+      <p class="eyebrow">Wendell Wax Records · In-store record</p>
+      <p id="product-status" class="product-status" aria-live="polite">Loading record details…</p>
+      <article id="product-detail" class="product-detail" hidden>
+        <div class="product-detail-art-wrap"><img id="product-image" class="product-detail-art" alt=""></div>
+        <div class="product-detail-copy">
+          <p class="product-detail-label">Record details</p>
+          <h1 id="product-title"></h1>
+          <p id="product-artist" class="product-detail-artist"></p>
+          <p id="product-price" class="product-detail-price"></p>
+          <div class="product-detail-facts">
+            <div><span>Condition</span><strong id="product-condition"></strong></div>
+            <div><span>Type / Format</span><strong id="product-format"></strong></div>
+            <div><span>Availability</span><strong id="product-stock"></strong></div>
+          </div>
+          <section class="product-description"><h2>Description</h2><p id="product-description"></p></section>
+          <div class="product-purchase">
+            <label for="product-quantity">Quantity</label>
+            <div class="product-purchase-controls">
+              <input id="product-quantity" type="number" min="1" value="1" inputmode="numeric">
+              <button id="product-add-to-cart" class="product-add-to-cart" type="button">Add to cart</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer"><a class="footer-brand" href="index.html">Wendell Wax Records</a><span>Good records, good company.</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

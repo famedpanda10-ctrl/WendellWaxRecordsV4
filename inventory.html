@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>In-Store Inventory | Wendell Wax Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="inventory.js" defer></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="header-inner">
+      <nav class="main-nav main-nav-left" aria-label="Home and merch navigation">
+        <a href="index.html">Home</a>
+        <a href="merch.html">Merch</a>
+      </nav>
+      <a class="brand" href="index.html" aria-label="Wendell Wax Records home">
+        <img class="brand-logo" src="images/wendell-wax-logo.png" alt="Wendell Wax Records logo">
+      </a>
+      <nav class="main-nav main-nav-right" aria-label="Inventory and contact navigation">
+        <a href="inventory.html" aria-current="page">In-Store Inventory</a>
+        <a href="#contact">Contact</a>
+        <button class="header-search-toggle" id="header-search-toggle" type="button" aria-label="Open inventory search" aria-expanded="false" aria-controls="header-search">⌕</button>
+      </nav>
+      <form class="header-search" id="header-search" action="inventory.html" method="get" role="search" hidden>
+        <label class="visually-hidden" for="header-search-input">Search store inventory</label>
+        <input id="header-search-input" name="q" type="search" placeholder="Search the records" autocomplete="off">
+        <button type="submit" aria-label="Search inventory">⌕</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <section class="inventory-section" aria-labelledby="inventory-search-title">
+      <div class="inventory-inner">
+        <div class="inventory-search-area">
+          <div class="inventory-search-heading">
+            <div>
+              <p class="eyebrow">Dig through the crates</p>
+              <h1 id="inventory-search-title">Search the inventory</h1>
+              <p class="inventory-search-description">Browse the latest records and availability. Inventory is updated by the shop through its private management dashboard.</p>
+              <p class="inventory-image-bridge-status" id="inventory-image-bridge-status" aria-live="polite" hidden></p>
+            </div>
+            <div class="inventory-search-tools">
+              <label class="inventory-search">
+                <span class="visually-hidden">Search records by title or artist</span>
+                <input id="inventory-search" type="search" placeholder="Search title or artist" autocomplete="off">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+              </label>
+              <label class="inventory-filter">
+                <span>Filter</span>
+                <select id="inventory-filter">
+                  <option value="all">All records</option>
+                  <option value="featured">Featured only</option>
+                </select>
+              </label>
+              <label class="inventory-sort">
+                <span>Sort by</span>
+                <select id="inventory-sort">
+                  <option value="title">Title</option>
+                  <option value="recently-added">Recently added</option>
+                </select>
+              </label>
+              <div class="inventory-sort-directions" role="group" aria-label="Sort direction">
+                <button class="sort-direction-button active" id="sort-ascending" type="button" aria-label="Sort A to Z" aria-pressed="true">↑</button>
+                <button class="sort-direction-button" id="sort-descending" type="button" aria-label="Sort Z to A" aria-pressed="false">↓</button>
+                <span id="sort-direction-label">A to Z</span>
+              </div>
+              <button class="refresh-button" id="refresh-inventory" type="button">Refresh inventory</button>
+            </div>
+          </div>
+          <p class="inventory-results-count" id="inventory-results-count" aria-live="polite">Loading inventory from your sheet…</p>
+          <div class="inventory-grid" id="inventory-grid" aria-live="polite"></div>
+          <p class="inventory-empty-state" id="inventory-empty-state" hidden></p>
+          <nav class="inventory-pagination" aria-label="Inventory pages">
+            <button class="page-button" id="inventory-page-previous" type="button" aria-label="Previous inventory page">← Previous</button>
+            <span id="inventory-page-status" aria-live="polite">Page 1 of 1</span>
+            <button class="page-button" id="inventory-page-next" type="button" aria-label="Next inventory page">Next →</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section page-section" id="contact" aria-labelledby="contact-title">
+      <div class="contact-intro">
+        <p class="eyebrow">Keep in touch</p>
+        <h1 id="contact-title">Stay in the<br>groove.</h1>
+        <p>Follow along for shop news, new finds, and things we're listening to.</p>
+      </div>
+      <div class="contact-panel">
+        <p class="contact-label">Find Wendell Wax online</p>
+        <a href="https://shorturl.at/KBxst" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/VHwW4" target="_blank" rel="noopener noreferrer">Podcast Episodes <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/ZItPl" target="_blank" rel="noopener noreferrer">YouTube Channel <span aria-hidden="true">↗</span></a>
+        <a href="https://shorturl.at/BnMlq" target="_blank" rel="noopener noreferrer">eBay Store <span aria-hidden="true">↗</span></a>
+        <div class="coming-soon">
+          <p><span>Address</span><strong>Coming soon</strong></p>
+          <p><span>Phone</span><strong>Coming soon</strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html">Wendell Wax Records</a>
+    <span>Good records, good company.</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>
