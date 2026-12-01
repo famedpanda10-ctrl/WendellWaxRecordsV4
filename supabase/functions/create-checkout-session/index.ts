@@ -312,7 +312,7 @@ Deno.serve(async (req: Request) => {
       line_items: stripeLineItems,
 
       success_url:
-        `${cleanSiteUrl}/cart.html?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+        `${cleanSiteUrl}/checkout-success.html?session_id={CHECKOUT_SESSION_ID}`,
 
       cancel_url:
         `${cleanSiteUrl}/cart.html?checkout=cancelled`,
