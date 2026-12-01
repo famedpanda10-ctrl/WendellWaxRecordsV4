@@ -42,6 +42,8 @@ If the commerce migration was already applied, also run `supabase/migrations/202
 
 Create a Stripe account and use Test mode first.
 
+Checkout passes the customer's email to Stripe as the payment receipt address. Stripe sends automatic receipts only for live payments; test-mode receipts must be sent manually from the Stripe Dashboard. For live payments, make sure your Stripe business contact details are complete.
+
 Required secrets for Supabase Edge Functions:
 
 - `STRIPE_SECRET_KEY` — Stripe test secret key initially.

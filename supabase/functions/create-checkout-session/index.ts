@@ -322,6 +322,7 @@ Deno.serve(async (req: Request) => {
       },
 
       payment_intent_data: {
+        receipt_email: email,
         metadata: {
           order_id: orderId,
         },
